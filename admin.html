@@ -860,6 +860,7 @@ tr:hover td{background:rgba(201,168,76,0.03)}
             </div>
             <div class="form-group"><label class="form-label">Endereço completo</label><input class="form-input" id="stEnd" placeholder="Rua, número, bairro, cidade - UF"></div>
             <div class="form-group"><label class="form-label">Link do Google Maps (opcional — botão "Como chegar")</label><input class="form-input" id="stMaps" placeholder="https://maps.app.goo.gl/..."></div>
+            <div class="form-group"><label class="form-label">Link da Trinks (opcional: mostra o botão "Agendar pela Trinks" no site, além do agendamento pelo site)</label><input class="form-input" id="stTrinks" placeholder="https://www.trinks.com/sua-barbearia"></div>
             <div class="form-group"><label class="form-label">Aviso nos horários (ex: "Hoje fechamos às 15h") — deixe vazio para ocultar</label><input class="form-input" id="stAviso" placeholder="Aviso que aparece em destaque no site"></div>
             <div class="form-group"><label class="form-label">Nota sobre os preços (opcional)</label><input class="form-input" id="stNotaPrecos" placeholder="Ex: Valores podem variar conforme o comprimento do cabelo"></div>
           </div>
@@ -2012,7 +2013,7 @@ function renderSiteForm(){
   const s = adminState.site; if(!s) return;
   const set = (id,v)=>{ const el=document.getElementById(id); if(el) el.value = v ?? ''; };
   set('stNome', s.nome); set('stCor', s.cor||'#C9A84C'); set('stSlogan', s.slogan); set('stSloganEn', s.slogan_en);
-  set('stWpp', s.whatsapp); set('stInsta', s.instagram); set('stEnd', s.endereco); set('stMaps', s.mapsUrl);
+  set('stWpp', s.whatsapp); set('stInsta', s.instagram); set('stEnd', s.endereco); set('stMaps', s.mapsUrl); set('stTrinks', s.trinksUrl);
   set('stAviso', s.avisoHorario); set('stNotaPrecos', s.notaPrecos);
   set('stNota', s.googleNota); set('stQtd', s.googleQtd); set('stGLink', s.googleReviewUrl);
   document.getElementById('stIngles').classList.toggle('on', s.ingles !== false);
@@ -2127,8 +2128,9 @@ async function saveSite(){
   s.ingles = document.getElementById('stIngles').classList.contains('on');
   s.whatsapp = v('stWpp').replace(/\D/g,''); s.instagram = instaHandle(v('stInsta'));
   s.endereco = v('stEnd'); s.avisoHorario = v('stAviso'); s.notaPrecos = v('stNotaPrecos');
-  s.mapsUrl = safeUrl(v('stMaps')); s.googleReviewUrl = safeUrl(v('stGLink'));
+  s.mapsUrl = safeUrl(v('stMaps')); s.googleReviewUrl = safeUrl(v('stGLink')); s.trinksUrl = safeUrl(v('stTrinks'));
   s.googleNota = v('stNota'); s.googleQtd = v('stQtd');
+  if(v('stTrinks') && !s.trinksUrl) return toast('O link da Trinks precisa começar com https://','error');
   if(v('stMaps') && !s.mapsUrl) return toast('O link do Maps precisa começar com https://','error');
   if(v('stGLink') && !s.googleReviewUrl) return toast('O link do Google precisa começar com https://','error');
   if(v('stInsta') && !s.instagram) return toast('Instagram inválido. Use só o @usuario','error');

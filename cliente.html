@@ -626,6 +626,7 @@ footer{
   <p data-i18n="heroText">Agende cortes, serviços e tratamentos em segundos. Confirmação automática no WhatsApp.</p>
   <div class="hero-ctas">
     <button class="btn-lg btn-gold" onclick="openBooking()">✂ <span data-i18n="bookNow">Agendar Agora</span></button>
+    <a class="btn-lg btn-outline" id="heroTrinksBtn" href="#" target="_blank" rel="noopener noreferrer" style="display:none;text-decoration:none">📅 Agendar pela Trinks</a>
     <button class="btn-lg btn-outline" onclick="openModal('auth')">👤 <span data-i18n="myAccount">Minha Conta</span></button>
   </div>
   <div id="heroOpen"></div>
@@ -804,9 +805,11 @@ footer{
 <footer>
   <div class="footer-brand">✂ <span class="brand-name">BarberPro</span></div>
   <p class="footer-text" id="footerText" data-i18n="footerText">Sistema de agendamento profissional para barbearias e salões</p>
+  <p class="footer-text" id="footContato" style="margin-top:14px"></p>
   <div class="footer-links">
     <a href="#services" class="footer-link" data-i18n="footServices">Serviços</a>
     <a href="#" onclick="openBooking();return false" class="footer-link" data-i18n="book">Agendar</a>
+    <a href="#" id="footTrinks" class="footer-link" target="_blank" rel="noopener noreferrer" style="display:none">Agendar pela Trinks</a>
     <a href="privacidade.html" class="footer-link" data-i18n="privacy">Privacidade</a>
     <a href="termos.html" class="footer-link" data-i18n="terms">Termos de Uso</a>
   </div>
@@ -1230,6 +1233,27 @@ function renderTudo(){
   renderAvaliacoes(); renderPlanos(); renderLocalizacao(); renderAberto();
   if(typeof renderDono==='function'){ renderDono(); renderHeroFacts(); }
   document.getElementById('wppFloat').href = whatsappLink(t('wppHello'));
+  renderTrinks(); renderRodape();
+}
+
+// Trinks: só aparece se o dono colou o link no painel. O agendamento pelo site continua sempre disponível.
+function renderTrinks(){
+  const u = safeUrl(SITE.trinksUrl);
+  const b = document.getElementById('heroTrinksBtn'), f = document.getElementById('footTrinks');
+  if(b){ b.style.display = u ? '' : 'none'; if(u) b.href = u; }
+  if(f){ f.style.display = u ? '' : 'none'; if(u) f.href = u; }
+}
+
+// Rodapé com endereço, telefone e Instagram vindos do painel (textContent: nada de HTML do banco)
+function renderRodape(){
+  const el = document.getElementById('footContato'); if(!el) return;
+  const partes = [];
+  if(SITE.endereco) partes.push(SITE.endereco);
+  const tel = String(SITE.whatsapp||'').replace(/\D/g,'');
+  if(tel.length>=10) partes.push(tel.length>=12 ? `(${tel.slice(2,4)}) ${tel.slice(4,-4)}-${tel.slice(-4)}` : `(${tel.slice(0,2)}) ${tel.slice(2,-4)}-${tel.slice(-4)}`);
+  if(SITE.instagram) partes.push('@'+SITE.instagram);
+  el.textContent = partes.join('  |  ');
+  el.style.display = partes.length ? '' : 'none';
 }
 
 function renderServices(){
